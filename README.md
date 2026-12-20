@@ -28,6 +28,9 @@ curl -fsSL https://raw.githubusercontent.com/bquangthien25-hub/macland/master/ge
 
 Then **log out** and pick the **Hyprland** session on the login screen. That's it.
 
+The installer asks whether to use the **MacLand login screen** (replaces GDM/SDDM). Installed without
+it? Run `~/macland/hyprland/scripts/greeter.sh install`; to go back: `greeter.sh uninstall`.
+
 <details>
 <summary>Prefer to click, or to read the script first?</summary>
 

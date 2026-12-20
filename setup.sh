@@ -106,7 +106,7 @@ ui_progress() {
     local ref svc obj
     ref=$("${K[@]}" --progressbar "$1" 0) || { cat >/dev/null; return; }
     read -r svc obj <<<"$ref"
-    kd() { gdbus call --session --dest "$svc" --object-path "$obj" --method "org.kde.kdialog.ProgressDialog.$@" >/dev/null 2>&1; }
+    kd() { local m=$1; shift; gdbus call --session --dest "$svc" --object-path "$obj" --method "org.kde.kdialog.ProgressDialog.$m" "$@" >/dev/null 2>&1; }
     kd showCancelButton false
     while IFS= read -r l; do [[ $l == "#"* ]] && kd setLabelText "${l#\#}"; done
     kd close
