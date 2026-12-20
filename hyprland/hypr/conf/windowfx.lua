@@ -67,6 +67,9 @@ local function has_titlebar(w)
     elseif type(tags) == "string" and string.find(tags, "cupertino_csd", 1, true) then
         return false
     end
+    -- có plugin cupertino-minimize thì tag ở trên là đủ (conf/plugins.lua: CUPERTINO_AUTO_CSD);
+    -- danh sách tên chỉ để dự phòng, đoán sai thì Zoom/đặt cửa sổ che mất thanh 🔴🟡🟢
+    if CUPERTINO_AUTO_CSD then return not string.find(w.class or "", "^org%.quickshell") end
     for _, p in ipairs(CSD_PREFIX) do if string.find(w.class or "", p) then return false end end
     return true
 end
