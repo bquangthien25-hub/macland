@@ -266,6 +266,11 @@ fi
 if ((LOGIN)); then
   log "Màn hình đăng nhập MacLand (cần sudo)"
   run bash "$DOTFILES/scripts/greeter.sh" install || { err "chưa đổi được màn hình đăng nhập"; fail=1; }
+else
+  # Đã dùng màn hình đăng nhập MacLand từ trước: làm mới bản chép trong /usr/share khi repo có bản mới
+  # (không thì cập nhật MacLand không bao giờ tới greeter). Không dùng / đã mới nhất → im lặng, không hỏi
+  # mật khẩu. Lỗi/huỷ không làm hỏng lần cài: chỉ cảnh báo (greeter.sh tự in cách làm lại).
+  run bash "$DOTFILES/scripts/greeter.sh" refresh -q || true
 fi
 
 echo

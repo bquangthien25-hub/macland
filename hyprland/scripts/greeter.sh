@@ -6,6 +6,8 @@
 #   greeter.sh test        chạy thử ngay trong phiên này với greetd giả (mật khẩu: test) — không đăng nhập thật
 #   greeter.sh test --nested   như trên nhưng giống hệt lúc khởi động: một Hyprland con trong cửa sổ
 #   greeter.sh status      đang dùng màn hình đăng nhập nào
+#   greeter.sh refresh     đang dùng màn hình đăng nhập MacLand mà bản đã cài cũ hơn repo → chép bản mới
+#                          (install.sh gọi mỗi lần cài/cập nhật; cần sudo, hoặc hộp mật khẩu pkexec khi không có terminal)
 set -euo pipefail
 
 here="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"   # thư mục hyprland/
@@ -161,6 +163,33 @@ EOF
   echo "  Lỡ có lỗi: Ctrl+Alt+F3 → đăng nhập → $0 uninstall"
 }
 
+in_use() { [[ "$(current_dm)" == greetd.service ]] && grep -qs cupertino-plasma "$conf"; }
+
+# Cập nhật MacLand chỉ kéo repo về ~/macland; greeter đã cài là BẢN CHÉP trong /usr/share (greetd chạy bằng
+# tài khoản riêng, không đọc được /home) → không làm mới thì máy đã cài giữ mãi greeter cũ.
+cmd_refresh() {
+  local quiet=0; [[ ${1:-} == -q ]] && quiet=1
+  in_use || { ((quiet)) || echo "không dùng màn hình đăng nhập MacLand — bỏ qua"; return 0; }
+  if diff -rq "$src" "$dst" >/dev/null 2>&1; then
+    ((quiet)) || ok "màn hình đăng nhập MacLand đã là bản mới nhất"
+    return 0
+  fi
+  echo "Màn hình đăng nhập MacLand có bản mới — chép vào $dst (cần quyền quản trị)…"
+  # chép vào thư mục tạm rồi mới tráo: lỗi giữa chừng không làm hỏng greeter đang dùng
+  local script='set -e; rm -rf "$2.new"; install -d -m 755 "$2.new"; cp -r "$1/." "$2.new/"; chmod -R a+rX "$2.new"
+    rm -rf "$2"; mv "$2.new" "$2"; if command -v restorecon >/dev/null; then restorecon -R "$2"; fi'
+  local rc=0
+  if [[ -t 0 ]]; then sudo sh -c "$script" sh "$src" "$dst" || rc=$?
+  elif command -v pkexec >/dev/null; then pkexec /bin/sh -c "$script" sh "$src" "$dst" || rc=$?
+  else rc=1; fi
+  if ((rc == 0)) && diff -rq "$src" "$dst" >/dev/null 2>&1; then
+    ok "đã cập nhật màn hình đăng nhập MacLand (thấy ở lần khởi động sau)"
+  else
+    warn "chưa cập nhật được màn hình đăng nhập (huỷ nhập mật khẩu?) — vẫn dùng bản cũ. Tự cập nhật: $0 refresh"
+    return 1
+  fi
+}
+
 cmd_uninstall() {
   local prev=""
   [[ -f $data/previous-dm ]] && prev="$(cat "$data/previous-dm")"
@@ -183,5 +212,6 @@ case "${1:-}" in
   sync)      shift; cmd_sync "$@" ;;
   test)      shift; cmd_test "$@" ;;
   status)    cmd_status ;;
-  *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  refresh)   shift; cmd_refresh "$@" ;;
+  *) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac
