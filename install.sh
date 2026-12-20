@@ -97,6 +97,15 @@ for a in "$@"; do
   esac
 done
 
+# Màn hình đăng nhập: bộ cài giao diện (setup.sh) tích sẵn mục này, nhưng --all không gồm nó
+# (đổi trình quản lý đăng nhập cần sudo) → cài bằng dòng lệnh thì không bao giờ có. Hỏi khi có
+# người trả lời (-y: giữ nguyên, không tự thay GDM/SDDM), và chỉ khi chưa dùng greetd.
+if ((!YES && !dry)) && [[ -t 0 ]] && [[ " ${args[*]} " != *" --login-screen "* ]] \
+   && [[ "$(basename "$(readlink -f /etc/systemd/system/display-manager.service 2>/dev/null)")" != greetd.service ]]; then
+  read -r -p "  Dùng màn hình đăng nhập MacLand thay GDM/SDDM (cần sudo; gỡ: hyprland/scripts/greeter.sh uninstall)? [Y/n] " a3
+  [[ "$a3" =~ ^[Nn] ]] || args+=(--login-screen)
+fi
+
 # ── Cài ──────────────────────────────────────────────────────────────────────
 bash "$ROOT/hyprland/install.sh" "${args[@]}"; r=$?
 if ((r == 0 && !dry)); then

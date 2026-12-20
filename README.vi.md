@@ -28,6 +28,9 @@ curl -fsSL https://raw.githubusercontent.com/bquangthien25-hub/macland/master/ge
 
 Sau đó **đăng xuất** và chọn phiên **Hyprland** ở màn hình đăng nhập. Vậy là xong.
 
+Bộ cài hỏi có dùng **màn hình đăng nhập MacLand** (thay GDM/SDDM) không. Đã cài mà chưa có thì chạy
+`~/macland/hyprland/scripts/greeter.sh install`; muốn trả lại màn hình cũ: `greeter.sh uninstall`.
+
 <details>
 <summary>Muốn bấm chuột, hoặc muốn đọc script trước?</summary>
 
