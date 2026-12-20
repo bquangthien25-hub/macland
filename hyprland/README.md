@@ -377,8 +377,14 @@ rồi đăng nhập lại hoặc chạy `scripts/hypr-appearance.sh && systemctl
   * Firefox: `scripts/firefox-macos.sh` (chạy mỗi lần đăng nhập) thay nút − ▢ × bằng
     🔴🟡🟢 qua `userChrome.css` của từng profile.
   * VS Code/Cursor: `install.sh` đặt `"window.titleBarStyle": "native"`.
+  * Thunderbird: `scripts/thunderbird-macos.sh` (chạy mỗi lần đăng nhập) ghim khung cửa sổ hệ
+    thống (`mail.tabs.drawInTitlebar = false`) → chỉ một bộ 🔴🟡🟢 do hyprbars vẽ.
   * ONLYOFFICE: `scripts/onlyoffice-macos.sh` (chạy mỗi lần đăng nhập) bật khung cửa sổ hệ
     thống, thay khung − ▢ × tự vẽ (bị viền xám khi chạy qua XWayland).
+  * App Flatpak (cài từ Software/Flathub): `scripts/flatpak-theme.sh` đặt override Flatpak
+    toàn cục (gọi từ `cupertino-appearance.sh`) cho mọi app — kể cả app cài sau — đọc theme
+    MacTahoe (`~/.themes`, `~/.config/gtk-4.0`, icon) và `GTK_THEME` theo chế độ Sáng/Tối,
+    nên app GTK/libadwaita có 🔴🟡🟢 như bản cài bằng dnf. Mở lại app đang chạy để thấy.
   * Telegram, Vesktop/Discord tự vẽ nút kiểu riêng: bật *Use system window frame* /
     *native title bar* trong cài đặt của app để có thanh 🔴🟡🟢.
 * **System Settings** là app riêng viết bằng Quickshell (`quickshell/settings/`), tự vẽ

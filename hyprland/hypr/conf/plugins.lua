@@ -79,7 +79,8 @@ if load_plugin("hyprbars") and hl.plugin.hyprbars ~= nil then
     -- VirtualBox, Wireshark… Gặp app nào bị 2 bộ nút: thêm class (xem `hyprctl clients`) vào đây.
     local CSD_APPS = table.concat({
         "org\\.gnome\\..*", ".*[Nn]autilus.*", "gnome-.*", "org\\.freedesktop\\..*",
-        "firefox.*", "org\\.mozilla\\..*", "google-chrome.*", "chrom(e|ium).*", "brave-browser.*",
+        "firefox.*", "org\\.mozilla\\.firefox.*", -- chỉ Firefox (userChrome 🔴🟡🟢); Thunderbird dùng
+        -- khung hệ thống (scripts/thunderbird-macos.sh) → cần thanh hyprbars, không được nằm đây "google-chrome.*", "chrom(e|ium).*", "brave-browser.*",
         "org\\.telegram\\.desktop", ".*[Tt]elegram.*", "discord", "vesktop", "[Ss]lack", "obsidian",
         "[Ss]ignal", "blueman-.*", "nm-connection-editor", "zenity", "com\\.github\\..*",
         "io\\.github\\..*", "app\\.drey\\..*", "de\\.haeckerfelix\\..*", "page\\.tesk\\..*",

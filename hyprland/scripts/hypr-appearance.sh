@@ -51,6 +51,7 @@ bash "$(dirname "$(realpath "$0")")/cupertino-appearance.sh" "$mode" >/dev/null 
 # App tự vẽ thanh tiêu đề theo kiểu riêng: đưa về 🔴🟡🟢 (profile mới cũng được áp dụng)
 bash "$(dirname "$(realpath "$0")")/firefox-macos.sh" >/dev/null 2>&1 || true
 bash "$(dirname "$(realpath "$0")")/onlyoffice-macos.sh" >/dev/null 2>&1 || true
+bash "$(dirname "$(realpath "$0")")/thunderbird-macos.sh" >/dev/null 2>&1 || true
 bash "$(dirname "$(realpath "$0")")/vscode-wayland-ime.sh" >/dev/null 2>&1 || true
 
 [[ "${1:-}" == "-v" ]] && { echo "keyfile: ${XDG_CONFIG_HOME:-$HOME/.config}/glib-2.0/settings/keyfile"; cat "${XDG_CONFIG_HOME:-$HOME/.config}/glib-2.0/settings/keyfile"; }
