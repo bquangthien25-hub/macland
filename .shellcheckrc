@@ -1,0 +1,2 @@
+# Thư viện dùng qua "source" (lib-*.sh) không có dòng #!: coi mọi script là bash
+shell=bash

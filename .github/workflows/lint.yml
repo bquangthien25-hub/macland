@@ -12,6 +12,8 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     container: registry.fedoraproject.org/fedora:latest
+    env:
+      LANG: C.UTF-8   # chú thích tiếng Việt trong script: thiếu UTF-8 thì ShellCheck lỗi mã hoá
     steps:
       - name: Cài công cụ kiểm tra
         run: >
