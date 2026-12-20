@@ -75,18 +75,36 @@ static void advertise(CXDGToplevelResource* tl) {
 // Chrome, Electron khung tự vẽ…) đã có nút riêng → gắn tag "cupertino_csd", và
 // hypr/conf/plugins.lua tắt hyprbars cho tag này. Nhờ vậy không cần danh sách app.
 // 1 = server-side (cần hyprbars), 0 = client-side (app tự vẽ), -1 = chưa biết (chưa thương lượng)
+//
+// Đọc chế độ APP XIN (mostRecentlyRequested), không phải chế độ Hyprland trả lời: Hyprland trả lời
+// server-side cho mọi yêu cầu, kể cả khi app xin client-side. Chrome/Chromium/Edge/Vivaldi, Electron
+// khung tự vẽ… xin client-side (set_mode(1)), nhận lại server-side (configure(2)) nhưng vẫn tự vẽ nút
+// → đọc câu trả lời thì đoán sai, hyprbars vẽ thêm một bộ nút (đã kiểm bằng WAYLAND_DEBUG với
+// Chrome 159 trên Hyprland 0.57). App chưa xin gì (requested = 0) thì mới dùng câu trả lời.
+static int xdgMode(uint32_t m) { return m == ZXDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE ? 1 : 0; }
+static int kdeMode(uint32_t m) { return m == ORG_KDE_KWIN_SERVER_DECORATION_MODE_SERVER ? 1 : 0; }
 static int decorationMode(CXDGToplevelResource* tl) {
     if (PROTO::xdgDecoration) {
         auto it = PROTO::xdgDecoration->m_decorations.find(tl->m_resource->resource());
-        if (it != PROTO::xdgDecoration->m_decorations.end() && it->second && it->second->mostRecentlySent != 0)
-            return it->second->mostRecentlySent == ZXDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE ? 1 : 0;
+        if (it != PROTO::xdgDecoration->m_decorations.end() && it->second) {
+            if (it->second->mostRecentlyRequested != 0)
+                return xdgMode(it->second->mostRecentlyRequested);
+            if (it->second->mostRecentlySent != 0)
+                return xdgMode(it->second->mostRecentlySent);
+        }
     }
     if (PROTO::serverDecorationKDE) {
         auto owner = tl->m_owner.lock();
         auto surf  = owner ? owner->m_surface.lock() : nullptr;
-        for (auto& d : PROTO::serverDecorationKDE->m_decos)
-            if (d && surf && d->m_surf == surf && d->m_mostRecentlySent != 0)
-                return d->m_mostRecentlySent == ORG_KDE_KWIN_SERVER_DECORATION_MODE_SERVER ? 1 : 0;
+        for (auto& d : PROTO::serverDecorationKDE->m_decos) {
+            if (!d || !surf || d->m_surf != surf)
+                continue;
+            // KDE: 0 = None (không xin gì), 1 = Client, 2 = Server
+            if (d->m_mostRecentlyRequested != 0)
+                return kdeMode(d->m_mostRecentlyRequested);
+            if (d->m_mostRecentlySent != 0)
+                return kdeMode(d->m_mostRecentlySent);
+        }
     }
     return -1;
 }
