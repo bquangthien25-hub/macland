@@ -75,7 +75,11 @@ rule({ name = "fcitx5-config", match = { class = "^(org.fcitx.fcitx5-config-qt|f
 -- Tooltip / menu / popup của VirtualBox (Qt qua XWayland, class "VirtualBox") bị Hyprland quản lý như
 -- cửa sổ thường → "float-all" phóng nó thành 75% màn hình ở giữa: rê chuột lên tab Details/Snapshots…
 -- là một khung vàng to chớp liên tục. Giữ đúng cỡ & chỗ app yêu cầu, không focus, không trang trí.
-rule({ name = "vbox-popups", match = { class = "^(VirtualBox)$", xwayland = true },
+-- CHỈ bắt tiêu đề rỗng / "VirtualBox" (popup): cửa sổ thật của VirtualBox cũng mang class "VirtualBox"
+-- (wizard "New Virtual Machine", Preferences…) — bắt cả chúng thì no_focus làm wizard không nhận
+-- focus/gõ phím được, bấm vào là Manager nhảy lên đè. Popup X11 thật plugin cupertino-minimize còn tự
+-- gắn tag cupertino_popup (rule "x11-popups"), rule này chỉ là dự phòng khi plugin chưa build.
+rule({ name = "vbox-popups", match = { class = "^(VirtualBox)$", title = "^(VirtualBox)?$", xwayland = true },
     size = "window_w window_h", center = false, no_focus = true, no_initial_focus = true,
     no_shadow = true, no_blur = true, border_size = 0, rounding = 0 })  -- không thanh hyprbars: conf/plugins.lua
 -- Menu / popup của cửa sổ MÁY ẢO (Input, Devices, View…): class "VirtualBoxVM", tiêu đề cũng là

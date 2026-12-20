@@ -90,9 +90,11 @@ if load_plugin("hyprbars") and hl.plugin.hyprbars ~= nil then
         "eog", "loupe", "baobab", "seahorse", "transmission-gtk", "virt-manager", "satty",
         "com\\.usebottles\\..*", "it\\.mijorus\\..*", "org\\.fedoraproject\\..*",
         "org\\.quickshell",  -- System Settings của MacLand tự vẽ đèn giao thông
-        "VirtualBox",        -- tooltip / popup của VirtualBox (conf/rules.lua: vbox-popups), không phải cửa sổ thật
     }, "|")
     hl.window_rule({ name = "hyprbars-skip-csd", match = { class = "^(" .. CSD_APPS .. ")$" }, ["hyprbars:no_bar"] = true })
+    -- tooltip/popup của VirtualBox (conf/rules.lua: vbox-popups): chỉ tiêu đề rỗng / "VirtualBox";
+    -- cửa sổ thật cùng class (wizard "New Virtual Machine", Preferences…) vẫn có thanh 🔴🟡🟢
+    hl.window_rule({ name = "hyprbars-skip-vbox-popups", match = { class = "^(VirtualBox)$", title = "^(VirtualBox)?$" }, ["hyprbars:no_bar"] = true })
     -- menu/popup của cửa sổ máy ảo VirtualBox (conf/rules.lua: vbox-vm-popups)
     hl.window_rule({ name = "hyprbars-skip-vbox-vm-popups", match = { class = "^(VirtualBoxVM)$", title = "^(VirtualBoxVM)?$" }, ["hyprbars:no_bar"] = true })
     -- Tự động: plugin cupertino-minimize gắn tag "cupertino_csd" cho mọi cửa sổ Wayland
