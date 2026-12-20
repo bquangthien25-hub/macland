@@ -64,5 +64,13 @@ if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && command -v hyprctl >/dev/null;
 fi
 
 mkdir -p "$CFG/cupertino-plasma"
+PREV=$(cat "$CFG/cupertino-plasma/appearance.applied" 2>/dev/null)
 echo "$MODE" > "$CFG/cupertino-plasma/appearance.applied"
+# hyprbars giữ sẵn ảnh chữ tiêu đề đã vẽ: đổi col.text ở trên chỉ có tác dụng với tiêu đề vẽ sau.
+# Đọc lại config (conf/plugins.lua lấy màu theo appearance.applied vừa ghi) → vẽ lại mọi thanh,
+# không thì chế độ Tối còn chữ tiêu đề đen trên nền tối (và ngược lại). Chỉ khi chế độ thật sự đổi
+# (script cũng chạy lúc đăng nhập / Quickshell khởi động).
+if [[ "$PREV" != "$MODE" && -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && command -v hyprctl >/dev/null; then
+  hyprctl reload >/dev/null 2>&1 || true
+fi
 echo "cupertino-appearance: $MODE ($GTK, $ICONS)"
