@@ -31,6 +31,9 @@ done
 # ~/.local/share/applications (cùng tên, che bản gốc) với cờ đó trong mọi dòng Exec. Tạo lại mỗi lần đăng
 # nhập để theo kịp bản cập nhật.
 APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+# Mọi dòng Exec chạy qua onlyoffice-launch.sh: bấm Dock ngay sau khi đóng ONLYOFFICE (tiến trình cũ chưa
+# thoát hẳn) thì Dock nhảy mà không mở gì — script dọn tiến trình cũ không còn cửa sổ rồi mới mở.
+LAUNCH="$(dirname "$(realpath "$0")")/onlyoffice-launch.sh"
 for src in /var/lib/flatpak/exports/share/applications/org.onlyoffice.desktopeditors.desktop \
            "$HOME/.local/share/flatpak/exports/share/applications/org.onlyoffice.desktopeditors.desktop" \
            /usr/share/applications/onlyoffice-desktopeditors.desktop; do
@@ -43,6 +46,7 @@ for src in /var/lib/flatpak/exports/share/applications/org.onlyoffice.desktopedi
             s#\(^Exec=.*org\.onlyoffice\.desktopeditors\)\( \|$\)#\1 --system-title-bar\2#
             s#\(^Exec=[^ ]*onlyoffice-desktopeditors\)\( \|$\)#\1 --system-title-bar\2#
           }' \
+      -e "s#^Exec=#Exec=\"$LAUNCH\" #" \
       -e '0,/^\[Desktop Entry\]/s//[Desktop Entry]\nX-Cupertino-Generated=onlyoffice-macos/' \
       "$src" > "$dst.tmp" && mv "$dst.tmp" "$dst"
   n=$((n + 1))
