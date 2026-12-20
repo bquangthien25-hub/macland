@@ -1,0 +1,27 @@
+# Kiểm tra mỗi lần push / mở PR: cú pháp shell (bash -n + ShellCheck), Python, Lua, QML (qmllint,
+# chỉ lỗi cú pháp), tệp .desktop, script được gọi tới phải tồn tại, kiểm thử JS. Toàn bộ logic ở
+# hyprland/tests/lint.sh — chạy được y hệt trên máy: bash hyprland/tests/lint.sh
+name: Lint
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:latest
+    steps:
+      - name: Cài công cụ kiểm tra
+        run: >
+          dnf install -y -q git bash python3 lua ShellCheck desktop-file-utils gjs
+          qt6-qtdeclarative-devel
+
+      - uses: actions/checkout@v5
+
+      - name: Kiểm tra
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          export PATH="$PATH:/usr/lib64/qt6/bin"
+          bash hyprland/tests/lint.sh
