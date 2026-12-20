@@ -31,7 +31,16 @@ PanelWindow {
     mask: Region { item: bar.shown ? content : hotEdge }
 
     readonly property var hMon: Hyprland.monitorFor(screen)
-    readonly property bool fullscreenHere: hMon !== null && hMon.activeWorkspace !== null && hMon.activeWorkspace.hasFullscreen
+    // Có cửa sổ toàn màn hình trên Space đang mở của màn này? Đọc từ danh sách cửa sổ của hyprctl
+    // (Apps.clients: cập nhật theo sự kiện + định kỳ), KHÔNG dùng activeWorkspace.hasFullscreen của
+    // Quickshell: cờ đó có thể kẹt ở true sau khi cửa sổ toàn màn hình đóng / hyprctl reload → Menu Bar
+    // ẩn mãi (chỉ còn thanh 🔴🟡🟢 của cửa sổ ở trên cùng) dù không còn gì toàn màn hình.
+    readonly property bool fullscreenHere: {
+        if (hMon === null || hMon.activeWorkspace === null) return false;
+        const ws = hMon.activeWorkspace.id, mon = hMon.id;
+        return Apps.clients.some(c => (c.fullscreen || 0) > 0 && !c.hidden && c.mapped !== false
+                                      && c.workspace && c.workspace.id === ws && c.monitor === mon);
+    }
     readonly property bool autoHide: Prefs.menuBarAutoHide === "always" || (Prefs.menuBarAutoHide === "fullscreen" && fullscreenHere)
     readonly property bool menusOpen: appMenus.openMenu !== "" || appleMenu.open || wifiMenu.open || btMenu.open
                                       || batteryMenu.open || cc.open
