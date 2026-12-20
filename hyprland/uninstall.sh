@@ -72,7 +72,10 @@ done
 say "Xoá file sinh ra"
 for f in "$CONFIG/qt6ct/qt6ct.conf" "$CONFIG/qt5ct/qt5ct.conf" \
          "$HOME/.local/share/applications/org.gnome.Settings.desktop" \
-         "$HOME/.local/share/applications/cupertino-appimage.desktop"; do
+         "$HOME/.local/share/applications/cupertino-appimage.desktop" \
+         "$HOME/.local/share/applications/code.desktop" \
+         "$HOME/.local/share/applications/com.microsoft.VSCode.desktop" \
+         "$HOME/.local/share/applications/com.visualstudio.code.desktop"; do
   if [[ -f "$f" ]] && grep -qs -e "cupertino" -e "Cupertino" -e "MacLand" -e "macOS-" -e "Hyprland" "$f"; then
     run rm -f "$f" && ok "xoá ${f/#$HOME/\~}"; restore "$f" || true
   fi

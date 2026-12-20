@@ -347,7 +347,7 @@ PanelWindow {
                     readonly property real ar: modelData.size[0] / Math.max(1, modelData.size[1])
                     width: 160; height: 126
                     Rectangle {
-                        anchors.fill: thumb
+                        anchors.fill: mthumb
                         anchors.margins: -3
                         radius: 10
                         color: "transparent"
@@ -356,7 +356,7 @@ PanelWindow {
                         visible: mm.containsMouse
                     }
                     ClippingRectangle {
-                        id: thumb
+                        id: mthumb
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: Math.min(160, 90 * mcard.ar); height: width / mcard.ar
                         radius: 8
@@ -379,8 +379,8 @@ PanelWindow {
                     }
                     IconImage {
                         width: 28; height: 28
-                        anchors.horizontalCenter: thumb.horizontalCenter
-                        anchors.verticalCenter: thumb.bottom
+                        anchors.horizontalCenter: mthumb.horizontalCenter
+                        anchors.verticalCenter: mthumb.bottom
                         source: Apps.iconFor(mcard.modelData.class)
                     }
                     Text {

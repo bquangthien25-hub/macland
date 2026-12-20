@@ -89,7 +89,7 @@ Row {
     function k(vi, en, spec) { return it(vi, en, keyLabel(spec), "k:" + spec) }
 
     // Bộ menu riêng theo app (app Wayland không xuất menu toàn cục — xem chú thích đầu tệp)
-    readonly property string profile: /^(code(-oss|-url-handler|-insiders)?|(vs)?codium|cursor|com\.microsoft\.VSCode(Insiders)?|com\.vscodium\.codium)$/i.test(appClass) ? "code"
+    readonly property string profile: /^(code(-oss|-url-handler|-insiders)?|(vs)?codium|cursor|com\.microsoft\.VSCode(Insiders)?|com\.visualstudio\.code(-oss)?|com\.vscodium\.codium)$/i.test(appClass) ? "code"
         : /firefox|librewolf|zen|waterfox|floorp/i.test(appClass) ? "firefox"
         : /chrom|brave|microsoft-edge|vivaldi|opera/i.test(appClass) ? "chromium" : ""
 
