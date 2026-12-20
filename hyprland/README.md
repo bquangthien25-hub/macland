@@ -377,6 +377,8 @@ rồi đăng nhập lại hoặc chạy `scripts/hypr-appearance.sh && systemctl
   * Firefox: `scripts/firefox-macos.sh` (chạy mỗi lần đăng nhập) thay nút − ▢ × bằng
     🔴🟡🟢 qua `userChrome.css` của từng profile.
   * VS Code/Cursor: `install.sh` đặt `"window.titleBarStyle": "native"`.
+  * Thunderbird: `scripts/thunderbird-macos.sh` (chạy mỗi lần đăng nhập) ghim khung cửa sổ hệ
+    thống (`mail.tabs.drawInTitlebar = false`) → chỉ một bộ 🔴🟡🟢 do hyprbars vẽ.
   * ONLYOFFICE: `scripts/onlyoffice-macos.sh` (chạy mỗi lần đăng nhập) bật khung cửa sổ hệ
     thống, thay khung − ▢ × tự vẽ (bị viền xám khi chạy qua XWayland).
   * App Flatpak (cài từ Software/Flathub): `scripts/flatpak-theme.sh` đặt override Flatpak

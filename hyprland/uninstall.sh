@@ -115,6 +115,12 @@ for css in "$HOME"/.mozilla/firefox/*/chrome/userChrome.css "$CONFIG"/mozilla/fi
     "$css" > "$css.tmp" && mv "$css.tmp" "$css" && ok "${css/#$HOME/\~}"
 done
 
+say "Thunderbird: bỏ ghim khung cửa sổ hệ thống"
+for js in "$HOME"/.thunderbird/*/user.js "$HOME"/.var/app/{org.mozilla.thunderbird_esr,org.mozilla.Thunderbird,net.thunderbird.Thunderbird}/.thunderbird/*/user.js; do
+  [[ -f "$js" ]] && grep -q "cupertino-plasma" "$js" || continue
+  run sed -i '/cupertino-plasma/d' "$js" && ok "${js/#$HOME/\~}"
+done
+
 if ((PURGE)); then
   say "Xoá tuỳ chọn"
   run rm -fv "$CONFIG/cupertino-plasma/shell.json" "$CONFIG/cupertino-plasma/system.conf" "$CONFIG/cupertino-plasma/wallpaper.conf" \
