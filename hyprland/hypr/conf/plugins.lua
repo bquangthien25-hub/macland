@@ -84,12 +84,16 @@ if load_plugin("hyprbars") and hl.plugin.hyprbars ~= nil then
         "firefox.*", "org\\.mozilla\\.firefox.*",
         "google-chrome.*", "chrom(e|ium).*", "brave-browser.*",
         "org\\.telegram\\.desktop", ".*[Tt]elegram.*", "discord", "vesktop", "[Ss]lack", "obsidian",
-        "[Ss]ignal", "blueman-.*", "nm-connection-editor", "zenity", "com\\.github\\..*",
+        "[Ss]ignal", "zenity", "com\\.github\\..*",
         "io\\.github\\..*", "app\\.drey\\..*", "de\\.haeckerfelix\\..*", "page\\.tesk\\..*",
         "com\\.mattjakeman\\..*", "xdg-desktop-portal-gtk", "gtk.*", "simple-scan", "evince",
-        "eog", "loupe", "baobab", "seahorse", "transmission-gtk", "virt-manager", "satty",
+        "eog", "loupe", "baobab", "seahorse", "transmission-gtk", "satty",
         "com\\.usebottles\\..*", "it\\.mijorus\\..*", "org\\.fedoraproject\\..*",
         "org\\.quickshell",  -- System Settings của MacLand tự vẽ đèn giao thông
+        -- KHÔNG thêm app GTK3 dùng thanh tiêu đề thường (không HeaderBar) như virt-manager,
+        -- blueman-manager, nm-connection-editor: chúng xin compositor vẽ khung (server-side) nên
+        -- không tự có nút nào — nằm đây là mất luôn 🔴🟡🟢. App tự vẽ nút được plugin
+        -- cupertino-minimize tự nhận ra (tag cupertino_csd); danh sách này chỉ để chắc ăn.
         "VirtualBox",        -- tooltip / popup của VirtualBox (conf/rules.lua: vbox-popups), không phải cửa sổ thật
     }, "|")
     hl.window_rule({ name = "hyprbars-skip-csd", match = { class = "^(" .. CSD_APPS .. ")$" }, ["hyprbars:no_bar"] = true })
