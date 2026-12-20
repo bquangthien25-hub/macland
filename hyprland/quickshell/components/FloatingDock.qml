@@ -356,7 +356,11 @@ PanelWindow {
                         size: cell.isSep ? 0 : dock.sizeAt(cell.index)
 
                         readonly property var wins: { Apps.clients; return dock.windowsFor(cell.modelData) }
+                        // Tra lại mỗi khi danh sách app đổi: ghi lại tệp .desktop (onlyoffice-macos.sh,
+                        // vscode-wayland-ime.sh… chạy lúc đăng nhập, cài/cập nhật app) làm Quickshell huỷ
+                        // đối tượng cũ → giữ đối tượng cũ thì entry thành null, bấm Dock chỉ nhảy mà không mở.
                         readonly property var entry: {
+                            DesktopEntries.applications.values;
                             const m = cell.modelData;
                             const id = m.entryId || (m.appKey && !m.appKey.startsWith("class:") ? m.appKey : "");
                             return id ? DesktopEntries.byId(id) : null;
@@ -405,8 +409,10 @@ PanelWindow {
                                 if (r === "picker") { winPicker.show(icon, m, entry); return; }
                                 if (r === "done") return;
                             }
+                            // tra mới lúc bấm (chắc ăn kể cả khi binding chưa kịp cập nhật)
+                            const e = m.entryId ? DesktopEntries.byId(m.entryId) : entry;
                             if (m.cmd) Quickshell.execDetached(m.cmd);
-                            else if (entry) entry.execute();
+                            else if (e) e.execute();
                             else if (m.cls) Quickshell.execDetached([m.cls.toLowerCase()]);
                             if (wins.length === 0) launchTimer.restart();
                             else icon.bounce();
