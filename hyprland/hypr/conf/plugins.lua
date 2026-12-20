@@ -106,13 +106,15 @@ if load_plugin("hyprbars") and hl.plugin.hyprbars ~= nil then
         -- blueman-manager, nm-connection-editor: chúng xin compositor vẽ khung (server-side) nên
         -- không tự có nút nào — nằm đây là mất luôn 🔴🟡🟢. App tự vẽ nút được plugin
         -- cupertino-minimize tự nhận ra (tag cupertino_csd); danh sách này chỉ để chắc ăn.
-        "VirtualBox",        -- tooltip / popup của VirtualBox (conf/rules.lua: vbox-popups), không phải cửa sổ thật
     }, "|")
     -- Có plugin cupertino-minimize: nó hỏi chính app có tự vẽ khung không (đúng cho MỌI app, kể cả app
     -- tải về sau) → KHÔNG dùng danh sách đoán theo tên nữa; danh sách đoán sai là nguồn lỗi "app không
     -- có nút / có 2 bộ nút" (ONLYOFFICE, Thunderbird, virt-manager…). Chỉ giữ cửa sổ của MacLand.
     if AUTO_CSD then CSD_APPS = "org\\.quickshell" end
     hl.window_rule({ name = "hyprbars-skip-csd", match = { class = "^(" .. CSD_APPS .. ")$" }, ["hyprbars:no_bar"] = true })
+    -- tooltip/popup của VirtualBox (conf/rules.lua: vbox-popups): chỉ tiêu đề rỗng / "VirtualBox";
+    -- cửa sổ thật cùng class (wizard "New Virtual Machine", Preferences…) vẫn có thanh 🔴🟡🟢
+    hl.window_rule({ name = "hyprbars-skip-vbox-popups", match = { class = "^(VirtualBox)$", title = "^(VirtualBox)?$" }, ["hyprbars:no_bar"] = true })
     -- menu/popup của cửa sổ máy ảo VirtualBox (conf/rules.lua: vbox-vm-popups)
     hl.window_rule({ name = "hyprbars-skip-vbox-vm-popups", match = { class = "^(VirtualBoxVM)$", title = "^(VirtualBoxVM)?$" }, ["hyprbars:no_bar"] = true })
     -- Tự động: plugin cupertino-minimize gắn tag "cupertino_csd" cho mọi cửa sổ Wayland
