@@ -97,6 +97,13 @@ M="$CONFIG/mimeapps.list"
 B="$CONFIG/gtk-3.0/bookmarks"
 [[ -f "$B" ]] && run sed -i "\|^file://$HOME/Applications |d" "$B"
 ((DRY)) || update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
+# Override Flatpak toàn cục do scripts/flatpak-theme.sh đặt: chỉ bỏ đúng các mục của MacLand
+FG="${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/overrides/global"
+if [[ -f "$FG" ]]; then
+  run sed -i -e '/^GTK_THEME=\(MacTahoe\|WhiteSur\)-/d' \
+             -e '/^filesystems=/{:a; s/\(^filesystems=\|;\)\(~\/\.themes\|~\/\.icons\|xdg-data\/themes\|xdg-data\/icons\|xdg-config\/gtk-3\.0\|xdg-config\/gtk-4\.0\):ro\(;\|$\)/\1/; ta; s/;$//; /^filesystems=$/d}' "$FG" \
+    && ok "bỏ theme macOS cho app Flatpak"
+fi
 
 say "Bỏ nút cửa sổ kiểu macOS trong Firefox"
 for css in "$HOME"/.mozilla/firefox/*/chrome/userChrome.css "$CONFIG"/mozilla/firefox/*/chrome/userChrome.css \

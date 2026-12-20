@@ -9,6 +9,7 @@
 #   • ~/.config/gtk-4.0/gtk.css → bản Light/Dark của MacTahoe cho libadwaita
 #   • qt6ct/qt5ct: bảng màu macOS-Light/Dark + icon
 #   • hyprbars: màu thanh tiêu đề
+#   • app Flatpak: theme + quyền đọc theme (scripts/flatpak-theme.sh)
 set -u
 MODE="${1:-dark}"
 [[ "$MODE" == light || "$MODE" == dark ]] || { echo "dùng: $0 light|dark" >&2; exit 2; }
@@ -45,6 +46,9 @@ done
 # libadwaita: MacTahoe -l cài gtk-Light.css và gtk-Dark.css, gtk.css trỏ tới một trong hai
 G4="$CFG/gtk-4.0"
 [[ -f "$G4/gtk-$V.css" ]] && ln -sf "$G4/gtk-$V.css" "$G4/gtk.css"
+
+# App Flatpak (cài từ Software): cho đọc theme macOS và dùng đúng bản Sáng/Tối → 🔴🟡🟢 như app dnf
+bash "$(dirname "$(realpath "$0")")/flatpak-theme.sh" "$GTK" >/dev/null 2>&1 || true
 
 # Qt
 for q in qt6ct qt5ct; do
