@@ -10,7 +10,7 @@ hl.on("hyprland.start", function()
     -- (hypr-appearance.sh trước: ghi giao diện macOS vào keyfile GSettings RIÊNG của
     --  Hyprland để portal-gtk đọc đúng ngay khi khởi động; restart portal-gtk phòng khi
     --  nó đã chạy từ trước với giá trị cũ.)
-    hl.exec_cmd("sh -c '" .. DOTFILES .. "/scripts/hypr-appearance.sh; dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_SESSION_CLASS HYPRLAND_INSTANCE_SIGNATURE GSK_RENDERER && systemctl --user try-restart xdg-desktop-portal-gtk.service; systemctl --user start hyprland-macos-session.target'")
+    hl.exec_cmd("sh -c '" .. DOTFILES .. "/scripts/hypr-appearance.sh; dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_SESSION_CLASS HYPRLAND_INSTANCE_SIGNATURE GSK_RENDERER GSETTINGS_BACKEND && systemctl --user try-restart xdg-desktop-portal-gtk.service; systemctl --user start hyprland-macos-session.target'")
 
     hl.exec_cmd("hyprctl setcursor macOS 24")
     -- Tiếng khởi động (Cài đặt → Âm thanh) và app mặc định kiểu macOS cho thư mục/ảnh/PDF/văn bản
@@ -62,4 +62,7 @@ end)
 -- Thoát Hyprland: tắt graphical-session.target để không rò sang phiên GNOME sau đó.
 hl.on("hyprland.shutdown", function()
     os.execute("systemctl --user stop hyprland-macos-session.target graphical-session.target")
+    -- GSETTINGS_BACKEND=keyfile chỉ dành cho Hyprland: gỡ khỏi môi trường systemd/D-Bus để app của
+    -- phiên GNOME sau đó lại đọc dconf của GNOME
+    os.execute("systemctl --user unset-environment GSETTINGS_BACKEND")
 end)

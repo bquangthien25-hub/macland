@@ -47,11 +47,13 @@ load_env(os.getenv("HOME") .. "/.config/cupertino-plasma/hyprland.env", false)
 
 -- ── Giao diện độc lập với GNOME (chọn theo những gì đang có trên máy) ────────
 local function exists(path) local f = io.open(path, "r"); if f then f:close() return true end return false end
-local HOME = os.getenv("HOME")
 
--- GTK_THEME: ép theme cho mọi app GTK3/GTK4 của phiên này (không đọc gsettings GNOME)
-local gtk_theme = exists(HOME .. "/.themes/MacTahoe-Dark/index.theme") and "MacTahoe-Dark" or "WhiteSur-Dark"
-hl.env("GTK_THEME", gtk_theme)
+-- KHÔNG đặt GTK_THEME: biến này ghim cứng một theme (trước đây luôn MacTahoe-Dark → chế độ Sáng mà
+-- app GTK vẫn tối, và app đang mở không đổi theo). App GTK3 tự đọc theme từ GSettings keyfile riêng
+-- của Hyprland (GSETTINGS_BACKEND=keyfile, environment.d/envvars.conf), do scripts/cupertino-appearance.sh
+-- ghi theo chế độ Sáng/Tối; libadwaita đọc ~/.config/gtk-4.0/gtk.css + color-scheme. App khởi chạy
+-- qua D-Bus (Disks, Nautilus…) nhận GSETTINGS_BACKEND nhờ dbus-update-activation-environment
+-- trong conf/autostart.lua. App Flatpak: scripts/flatpak-theme.sh.
 
 -- Qt: qt6ct (cấu hình tĩnh ~/.config/qt6ct/qt6ct.conf) nếu đã cài; nếu chưa, dùng
 -- cầu nối gtk3 (đọc theme GTK của chính phiên này — vẫn không dính GNOME).
