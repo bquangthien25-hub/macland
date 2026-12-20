@@ -40,6 +40,18 @@ local function appearance_light()
 end
 local LIGHT = appearance_light()
 
+-- cupertino-minimize (plugins/cupertino-minimize, build cùng scripts/build-hyprbars.sh):
+-- báo cho app GTK4/libadwaita rằng compositor hỗ trợ thu nhỏ → nút 🟡 sáng và bấm được
+-- (Hyprland mặc định không báo, GTK vẽ nút này mờ/không bấm được), và TỰ NHẬN RA app nào tự vẽ
+-- nút (tag cupertino_csd) → dùng bên dưới. Nạp trước hyprbars. Không có thì bỏ qua.
+local AUTO_CSD = false
+do
+    local path = os.getenv("HOME") .. "/.local/lib/hyprland/libcupertino-minimize.so"
+    local f = io.open(path, "r")
+    if f then f:close(); AUTO_CSD = pcall(hl.plugin.load, path) end
+end
+CUPERTINO_AUTO_CSD = AUTO_CSD   -- conf/windowfx.lua (has_titlebar)
+
 if load_plugin("hyprbars") and hl.plugin.hyprbars ~= nil then
     hl.config({
         plugin = {
@@ -96,12 +108,16 @@ if load_plugin("hyprbars") and hl.plugin.hyprbars ~= nil then
         -- cupertino-minimize tự nhận ra (tag cupertino_csd); danh sách này chỉ để chắc ăn.
         "VirtualBox",        -- tooltip / popup của VirtualBox (conf/rules.lua: vbox-popups), không phải cửa sổ thật
     }, "|")
+    -- Có plugin cupertino-minimize: nó hỏi chính app có tự vẽ khung không (đúng cho MỌI app, kể cả app
+    -- tải về sau) → KHÔNG dùng danh sách đoán theo tên nữa; danh sách đoán sai là nguồn lỗi "app không
+    -- có nút / có 2 bộ nút" (ONLYOFFICE, Thunderbird, virt-manager…). Chỉ giữ cửa sổ của MacLand.
+    if AUTO_CSD then CSD_APPS = "org\\.quickshell" end
     hl.window_rule({ name = "hyprbars-skip-csd", match = { class = "^(" .. CSD_APPS .. ")$" }, ["hyprbars:no_bar"] = true })
     -- menu/popup của cửa sổ máy ảo VirtualBox (conf/rules.lua: vbox-vm-popups)
     hl.window_rule({ name = "hyprbars-skip-vbox-vm-popups", match = { class = "^(VirtualBoxVM)$", title = "^(VirtualBoxVM)?$" }, ["hyprbars:no_bar"] = true })
     -- Tự động: plugin cupertino-minimize gắn tag "cupertino_csd" cho mọi cửa sổ Wayland
     -- KHÔNG xin compositor vẽ viền (tức app tự vẽ nút). Danh sách trên chỉ còn là dự phòng
-    -- cho app X11 và khi plugin chưa được build.
+    -- khi plugin chưa được build (AUTO_CSD = false).
     hl.window_rule({ name = "hyprbars-skip-tagged-csd", match = { tag = "cupertino_csd" }, ["hyprbars:no_bar"] = true })
     hl.window_rule({ name = "hyprbars-skip-popups", match = { tag = "cupertino_popup" }, ["hyprbars:no_bar"] = true })
 
@@ -120,11 +136,3 @@ if load_plugin("hyprbars") and hl.plugin.hyprbars ~= nil then
     })
 end
 
--- cupertino-minimize (plugins/cupertino-minimize, build cùng scripts/build-hyprbars.sh):
--- báo cho app GTK4/libadwaita rằng compositor hỗ trợ thu nhỏ → nút 🟡 sáng và bấm được
--- (Hyprland mặc định không báo, GTK vẽ nút này mờ/không bấm được). Không có thì bỏ qua.
-do
-    local path = os.getenv("HOME") .. "/.local/lib/hyprland/libcupertino-minimize.so"
-    local f = io.open(path, "r")
-    if f then f:close(); pcall(hl.plugin.load, path) end
-end
