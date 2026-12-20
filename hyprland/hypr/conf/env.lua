@@ -17,6 +17,18 @@ local function load_env(path, required)
 end
 load_env(DOTFILES .. "/environment.d/envvars.conf", true)
 
+-- PATH: phiên đăng nhập qua greeter không đọc ~/.bashrc, nên thiếu ~/.local/bin và ~/bin. Thiếu thì app
+-- cài vào đó (cupertino-update, gnome-theme-switcher của bộ theme, AppImage, pipx…) hiện trong Launchpad
+-- nhưng bấm không mở được. Chỉ đặt cho Hyprland (không đẩy sang systemd → không ảnh hưởng GNOME).
+do
+    local home = os.getenv("HOME")
+    local path = os.getenv("PATH") or "/usr/local/bin:/usr/bin"
+    for _, d in ipairs({ home .. "/bin", home .. "/.local/bin" }) do
+        if not (":" .. path .. ":"):find(":" .. d .. ":", 1, true) then path = d .. ":" .. path end
+    end
+    hl.env("PATH", path)
+end
+
 -- ── Laptop hai card (iGPU + NVIDIA): app GTK4 vẽ bằng OpenGL thay vì Vulkan ──────────────
 -- Renderer Vulkan mặc định của GTK4 liệt kê mọi GPU khi khởi động, đánh thức card NVIDIA đang
 -- ngủ (runtime suspend) — mỗi lần mở Files/Text Editor/Settings… chậm thêm ~2.5 giây và tốn
