@@ -52,8 +52,6 @@ LINKS=(
   "fcitx5                             $CONFIG/fcitx5"
   # Ẩn autostart fcitx5 trong GNOME (Hyprland tự chạy fcitx5 trong autostart.lua)
   "autostart/org.fcitx.Fcitx5.desktop $CONFIG/autostart/org.fcitx.Fcitx5.desktop"
-  # VS Code: thêm cờ IME Wayland (gõ tiếng Việt bằng fcitx5 trong Hyprland)
-  "applications/com.microsoft.VSCode.desktop $HOME/.local/share/applications/com.microsoft.VSCode.desktop"
   # Giao diện macOS độc lập với GNOME (GTK tĩnh, portal riêng của Hyprland, Qt)
   "xdg-desktop-portal                 $CONFIG/xdg-desktop-portal"
   "systemd/xdg-desktop-portal-gtk.service.d/hyprland-keyfile.conf $CONFIG/systemd/user/xdg-desktop-portal-gtk.service.d/hyprland-keyfile.conf"
@@ -204,6 +202,9 @@ fi
 log "VS Code: thanh tiêu đề kiểu macOS"
 if ((DRY)); then python3 "$DOTFILES/scripts/vscode-native-titlebar.py" --dry-run
 else python3 "$DOTFILES/scripts/vscode-native-titlebar.py"; fi
+log "VS Code: cờ IME Wayland (gõ tiếng Việt bằng fcitx5) cho bản RPM hoặc Flatpak đang cài"
+if ((DRY)); then echo "  (dry-run) scripts/vscode-wayland-ime.sh"
+else bash "$DOTFILES/scripts/vscode-wayland-ime.sh"; fi
 log "VS Code: lưu mật khẩu vào keyring (không hỏi \"OS keyring couldn't be identified\")"
 if ((DRY)); then python3 "$DOTFILES/scripts/vscode-keyring.py" --dry-run
 else python3 "$DOTFILES/scripts/vscode-keyring.py"; fi

@@ -67,6 +67,8 @@ if load_plugin("hyprbars") and hl.plugin.hyprbars ~= nil then
     -- Màu chữ tiêu đề (tên khoá có dấu chấm) — tách riêng để lỗi tên khoá không ảnh hưởng phần trên.
     pcall(hl.config, { plugin = { hyprbars = { ["col.text"] = LIGHT and "rgba(000000d9)" or "rgba(ffffffd9)" } } })
 
+    -- ONLYOFFICE cũng KHÔNG nằm trong danh sách: scripts/onlyoffice-macos.sh luôn chạy nó với
+    -- --system-title-bar (bỏ − ▢ × tự vẽ), nên nút 🔴🟡🟢 phải do hyprbars vẽ.
     -- VS Code / Cursor / Codium KHÔNG nằm trong danh sách: chúng chỉ vẽ nút kiểu Windows
     -- (hoặc không có nút khi titleBarStyle = native), nên dùng thanh hyprbars; install.sh
     -- đặt "window.titleBarStyle": "native" để không bị 2 thanh tiêu đề.
@@ -85,7 +87,6 @@ if load_plugin("hyprbars") and hl.plugin.hyprbars ~= nil then
         "eog", "loupe", "baobab", "seahorse", "transmission-gtk", "virt-manager", "satty",
         "com\\.usebottles\\..*", "it\\.mijorus\\..*", "org\\.fedoraproject\\..*",
         "org\\.quickshell",  -- System Settings của MacLand tự vẽ đèn giao thông
-        "ONLYOFFICE", "DesktopEditors", -- ONLYOFFICE (X11) tự vẽ thanh tiêu đề + nút
         "VirtualBox",        -- tooltip / popup của VirtualBox (conf/rules.lua: vbox-popups), không phải cửa sổ thật
     }, "|")
     hl.window_rule({ name = "hyprbars-skip-csd", match = { class = "^(" .. CSD_APPS .. ")$" }, ["hyprbars:no_bar"] = true })

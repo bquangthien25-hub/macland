@@ -91,7 +91,7 @@ scripts/greeter.sh uninstall   # trả lại GDM/SDDM như trước
 | `fuzzel/` | `~/.config/fuzzel` |
 | `fcitx5/` | `~/.config/fcitx5` |
 | `autostart/org.fcitx.Fcitx5.desktop` | `~/.config/autostart/` (ẩn fcitx5 trong GNOME) |
-| `applications/com.microsoft.VSCode.desktop` | `~/.local/share/applications/` (thêm cờ IME Wayland để gõ tiếng Việt trong VS Code) |
+| `scripts/vscode-wayland-ime.sh` | sinh `~/.local/share/applications/<VS Code>.desktop` từ bản đang cài (RPM hoặc Flatpak), thêm cờ IME Wayland để gõ tiếng Việt |
 | `environment.d/envvars.conf` | **không liên kết**. `hypr/conf/env.lua` đọc file này, nên biến chỉ áp dụng cho Hyprland |
 
 ## Kiến trúc

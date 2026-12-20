@@ -19,7 +19,9 @@ def strip_jsonc(t):
     t = re.sub(r'("(?:\\.|[^"\\])*")|//[^\n]*|/\*.*?\*/', lambda m: m.group(1) or "", t, flags=re.S)
     return re.sub(r",(\s*[}\]])", r"\1", t)
 
-for app, d in (("VS Code", ".vscode"), ("VSCodium", ".vscode-oss"), ("Cursor", ".cursor")):
+for app, d in (("VS Code", ".vscode"), ("VSCodium", ".vscode-oss"), ("Cursor", ".cursor"),
+               ("VS Code (Flatpak)", ".var/app/com.visualstudio.code/data/vscode"),
+               ("VSCodium (Flatpak)", ".var/app/com.vscodium.codium/data/codium")):
     d = os.path.join(home, d)
     if not os.path.isdir(d):
         continue
