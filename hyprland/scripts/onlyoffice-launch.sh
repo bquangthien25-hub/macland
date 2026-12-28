@@ -7,15 +7,25 @@
 # trong libascdocumentscore + ghi coredump). Bấm Dock/Launchpad trong lúc đó → yêu cầu gửi cho tiến
 # trình sắp chết → Dock nhảy mà không có cửa sổ nào.
 #
-# Nên: chạy lệnh rồi chờ cửa sổ. Lệnh vẫn đang chạy (khởi động thật, có thể lâu vì quét font) hoặc đã
-# có cửa sổ → xong. Lệnh thoát ngay (đã chuyển cho tiến trình khác) mà không có cửa sổ nào → tiến trình
-# kia đang chết: đợi nó thoát (tối đa 5 s, không thì tắt hẳn) rồi mở lại một lần.
+# Nên: kiểm tra TRƯỚC xem có tiến trình cũ không còn cửa sổ hay không. Chỉ tự mở lại đúng 1 lần khi
+# có tiến trình cũ không cửa sổ, lệnh mới thoát nhanh (< 4 s) và vẫn không có cửa sổ nào xuất hiện
+# — tránh tình huống người dùng tự đóng app lại bị script tưởng lỗi mà mở lại lần nữa.
 [ $# -gt 0 ] || exit 2
 command -v hyprctl >/dev/null || exec "$@"   # ngoài Hyprland: không biết cửa sổ → chạy thẳng
 
 log() { [ -n "${CUPERTINO_DEBUG:-}" ] && echo "onlyoffice-launch: $*" >&2; return 0; }
-has_window() { hyprctl clients -j 2>/dev/null | grep -q '"class": "ONLYOFFICE"'; }
-alive() { pgrep -x DesktopEditors >/dev/null 2>&1; }
+has_window() {
+    hyprctl clients -j 2>/dev/null | grep -qiE '"(initial)?class"[[:space:]]*:[[:space:]]*"[^"]*(onlyoffice|desktopeditors)[^"]*"'
+}
+alive() {
+    pgrep -x DesktopEditors >/dev/null 2>&1 ||
+        { command -v flatpak >/dev/null 2>&1 && flatpak ps --columns=application 2>/dev/null | grep -qx 'org\.onlyoffice\.desktopeditors'; }
+}
+
+pre_alive=0
+if alive && ! has_window; then
+    pre_alive=1
+fi
 
 "$@" &
 pid=$!
@@ -26,8 +36,10 @@ while [ $i -lt 40 ]; do                      # tối đa 20 s
     sleep 0.5; i=$((i + 1))
 done
 kill -0 "$pid" 2>/dev/null && { log "đang khởi động"; exit 0; }   # vẫn đang khởi động → để yên
+[ "$pre_alive" -eq 1 ] || { log "không có tiến trình cũ → không tự mở lại"; exit 0; }
+[ "$i" -lt 8 ] || { log "lệnh chạy đủ lâu → người dùng đã đóng app, không mở lại"; exit 0; }
 sleep 1; has_window && exit 0                # tiến trình kia mở cửa sổ hơi chậm
-log "lệnh thoát mà không có cửa sổ → tiến trình cũ đang chết, mở lại"
+log "tiến trình cũ không cửa sổ nuốt lệnh mở → dọn rồi mở lại"
 
 i=0
 while alive && [ $i -lt 10 ]; do sleep 0.5; i=$((i + 1)); done
