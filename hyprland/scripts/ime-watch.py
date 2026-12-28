@@ -14,15 +14,28 @@ bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
 last = None
 
 
+def call_fcitx(method, reply_type):
+    r = bus.call_sync("org.fcitx.Fcitx5", "/controller", "org.fcitx.Fcitx.Controller1",
+                      method, None, GLib.VariantType(reply_type),
+                      Gio.DBusCallFlags.NO_AUTO_START, 500, None)
+    return r.unpack()[0]
+
+
 def current():
     try:
-        r = bus.call_sync("org.fcitx.Fcitx5", "/controller", "org.fcitx.Fcitx.Controller1",
-                          "CurrentInputMethod", None, GLib.VariantType("(s)"),
-                          Gio.DBusCallFlags.NO_AUTO_START, 500, None)
-        name = r.unpack()[0]
+        state = call_fcitx("State", "(i)")
+        # 0 = không có input context đang focus (desktop, app không dùng IME, khoảnh khắc chuyển cửa sổ):
+        # giữ nguyên trạng thái E/V trước đó thay vì nhảy về "E".
+        if state == 0:
+            return last if last is not None else "E"
+        if state == 1:
+            return "E"
+        name = call_fcitx("CurrentInputMethod", "(s)")
     except GLib.Error:
-        name = ""   # fcitx5 chưa chạy / đang khởi động lại
-    return "E" if name == "" or name.startswith("keyboard") else "V"
+        return "E"   # fcitx5 chưa chạy / đang khởi động lại
+    if name == "":
+        return last if last is not None else "E"
+    return "E" if name.startswith("keyboard") else "V"
 
 
 def tick():
