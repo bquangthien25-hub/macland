@@ -19,14 +19,59 @@ Item {
     readonly property bool hasBelow: ticks > 1 || minLabel !== "" || maxLabel !== ""
     readonly property int iconPad: minIcon > 0 ? 22 : 0
     readonly property int iconPadR: maxIcon > 0 ? 24 : 0
-    readonly property real v: Math.min(1, Math.max(0, value))
+    function clamp(val) {
+        if (isNaN(val) || !isFinite(val)) return 0;
+        return Math.max(0, Math.min(1, val));
+    }
+
+    // Giữ giá trị cục bộ khi đang kéo / vừa nhả chuột để tránh giật ngược do độ trễ backend.
+    property bool dragging: false
+    property real localValue: 0
+    property real lastEmitted: -1
+    property real pendingEmit: -1
+    readonly property real v: (dragging || settleTimer.running) ? localValue : clamp(value)
     implicitWidth: 240
     implicitHeight: hasBelow ? 40 : 22
 
-    function emit(x) {
-        let t = Math.min(1, Math.max(0, (x - bar.x) / bar.width));
+    onValueChanged: {
+        if (settleTimer.running && !dragging && Math.abs(clamp(value) - localValue) < 0.015) {
+            settleTimer.stop();
+        }
+    }
+
+    function valueAt(x) {
+        let t = clamp((x - bar.x) / Math.max(1, bar.width));
         if (steps > 1) t = Math.round(t * (steps - 1)) / (steps - 1);
-        root.moved(t);
+        return t;
+    }
+
+    function emitNow(val) {
+        const next = clamp(val);
+        pendingEmit = -1;
+        emitTimer.stop();
+        if (lastEmitted >= 0 && Math.abs(next - lastEmitted) < 0.001) return;
+        lastEmitted = next;
+        root.moved(next);
+    }
+
+    function queueEmit(val) {
+        const next = clamp(val);
+        if (lastEmitted >= 0 && Math.abs(next - lastEmitted) < 0.001) return;
+        pendingEmit = next;
+        if (!emitTimer.running) emitTimer.start();
+    }
+
+    Timer {
+        id: emitTimer
+        interval: 20
+        onTriggered: {
+            if (root.pendingEmit >= 0) root.emitNow(root.pendingEmit);
+        }
+    }
+
+    Timer {
+        id: settleTimer
+        interval: 180
     }
 
     Glyph {
@@ -80,7 +125,7 @@ Item {
             color: ma.pressed ? "#f2f2f2" : "white"
             border.width: 0.5
             border.color: Qt.rgba(0, 0, 0, 0.2)
-            Behavior on x { enabled: !ma.pressed; NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+            Behavior on x { enabled: !root.dragging && !settleTimer.running; NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
         }
     }
     Text {
@@ -103,11 +148,35 @@ Item {
         x: bar.x - 10; width: bar.width + 20; height: 22
         preventStealing: true
         cursorShape: Qt.PointingHandCursor
-        onPressed: mouse => root.emit(mouse.x + x)
-        onPositionChanged: mouse => { if (pressed) root.emit(mouse.x + x) }
+        function finish() {
+            if (root.pendingEmit >= 0) root.emitNow(root.pendingEmit);
+            emitTimer.stop();
+            root.dragging = false;
+            root.lastEmitted = -1;
+            settleTimer.restart();
+        }
+        onPressed: mouse => {
+            root.dragging = true;
+            root.lastEmitted = -1;
+            const val = root.valueAt(mouse.x + x);
+            root.localValue = val;
+            root.emitNow(val);
+        }
+        onPositionChanged: mouse => {
+            if (!pressed) return;
+            const val = root.valueAt(mouse.x + x);
+            root.localValue = val;
+            root.queueEmit(val);
+        }
+        onReleased: finish()
+        onCanceled: finish()
         onWheel: wheel => {
             const d = root.steps > 1 ? 1 / (root.steps - 1) : 0.05;
-            root.moved(Math.min(1, Math.max(0, root.v + (wheel.angleDelta.y > 0 ? d : -d))));
+            const next = root.clamp(root.v + (wheel.angleDelta.y > 0 ? d : -d));
+            if (Math.abs(next - root.v) < 0.001) return;
+            root.localValue = next;
+            settleTimer.restart();
+            root.moved(next);
         }
     }
 }

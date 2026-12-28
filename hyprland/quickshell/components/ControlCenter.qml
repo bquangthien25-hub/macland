@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Bluetooth
-import Quickshell.Services.Pipewire
 import Quickshell.Services.Mpris
 import Quickshell.Services.UPower
 import qs
@@ -38,8 +37,6 @@ PopupWindow {
         onCleared: root.open = false
     }
 
-    PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
-    readonly property var sink: Pipewire.defaultAudioSink
     readonly property var adapter: Bluetooth.defaultAdapter
     // Mở mục tương ứng trong System Settings (tên mục kiểu GNOME → tên trang của mình) rồi đóng panel
     function openSettings(panel) {
@@ -217,14 +214,11 @@ PopupWindow {
                 }
                 MacSlider {
                     anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
-                    readonly property bool muted: root.sink && root.sink.audio ? root.sink.audio.muted : true
-                    iconCode: muted ? 0xF075F : 0xF057E
-                    value: root.sink && root.sink.audio && !muted ? root.sink.audio.volume : 0
-                    onMoved: v => {
-                        if (!root.sink || !root.sink.audio) return;
-                        root.sink.audio.muted = false;
-                        root.sink.audio.volume = v;
-                    }
+                    iconCode: Audio.volumeIcon
+                    iconClickable: true
+                    value: Audio.volume
+                    onMoved: v => Audio.setVolume(v)
+                    onIconClicked: Audio.toggleMute()
                 }
             }
 

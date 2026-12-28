@@ -3,7 +3,6 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
-import Quickshell.Services.Pipewire
 import qs
 import qs.services
 
@@ -18,24 +17,19 @@ Scope {
     property real kbd: 0
     property bool active: false
 
-    PwObjectTracker { objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource] }
-    readonly property var sink: Pipewire.defaultAudioSink
-    readonly property var source: Pipewire.defaultAudioSource
-
-    readonly property bool muted: kind === "volume" ? !!(sink && sink.audio && sink.audio.muted)
-                                : kind === "mic" ? !!(source && source.audio && source.audio.muted) : false
+    readonly property bool muted: kind === "volume" ? Audio.muted
+                                : kind === "mic" ? Audio.inputMuted : false
     readonly property real value: {
-        if (kind === "volume") return sink && sink.audio ? Math.min(1, sink.audio.volume) : 0;
-        if (kind === "mic") return source && source.audio ? Math.min(1, source.audio.volume) : 0;
+        if (kind === "volume") return Audio.rawVolume;
+        if (kind === "mic") return Audio.rawInputVolume;
         if (kind === "brightness") return brightness;
         return kbd;
     }
     readonly property int glyph: {
         if (kind === "brightness") return 0xF00E0;                       // mặt trời
         if (kind === "kbd") return 0xF030C;                              // bàn phím
-        if (kind === "mic") return muted ? 0xF036D : 0xF036C;
-        if (muted || value <= 0) return 0xF075F;                         // loa tắt
-        return value < 0.34 ? 0xF057F : value < 0.67 ? 0xF0580 : 0xF057E;
+        if (kind === "mic") return Audio.micIcon;
+        return Audio.volumeIcon;
     }
 
     function show(k) {

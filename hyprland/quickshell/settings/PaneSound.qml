@@ -12,9 +12,6 @@ Column {
     readonly property var nodes: Pipewire.nodes.values.filter(n => n.audio && !n.isStream)
     readonly property var outputs: nodes.filter(n => n.isSink)
     readonly property var inputs: nodes.filter(n => !n.isSink && !(n.name || "").includes(".monitor"))
-    readonly property var sink: Pipewire.defaultAudioSink
-    readonly property var source: Pipewire.defaultAudioSource
-    PwObjectTracker { objects: root.nodes }
 
     SGroup {
         title: Tr.t("Output", "Đầu ra")
@@ -23,12 +20,12 @@ Column {
             SSlider {
                 implicitWidth: 260
                 minIcon: 0xF057F; maxIcon: 0xF057E
-                value: root.sink && root.sink.audio ? root.sink.audio.volume : 0
-                onMoved: v => { if (root.sink && root.sink.audio) root.sink.audio.volume = v }
+                value: Audio.rawVolume
+                onMoved: v => Audio.setVolume(v)
             }
             MacSwitch {
-                checked: root.sink && root.sink.audio ? !root.sink.audio.muted : false
-                onToggled: v => { if (root.sink && root.sink.audio) root.sink.audio.muted = !v }
+                checked: Audio.ready ? !Audio.muted : false
+                onToggled: v => Audio.setMuted(!v)
             }
         }
         Repeater {
@@ -37,9 +34,9 @@ Column {
                 required property var modelData
                 title: modelData.description || modelData.nickname || modelData.name
                 clickable: true; chevron: false
-                selected: root.sink === modelData
-                onClicked: Pipewire.preferredDefaultAudioSink = modelData
-                Glyph { visible: root.sink === modelData; code: 0xF012C; size: 16; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
+                selected: Audio.sink === modelData
+                onClicked: Audio.setDefaultSink(modelData)
+                Glyph { visible: Audio.sink === modelData; code: 0xF012C; size: 16; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
             }
         }
     }
@@ -63,12 +60,12 @@ Column {
             SSlider {
                 implicitWidth: 260
                 minIcon: 0xF036C; maxIcon: 0xF036C
-                value: root.source && root.source.audio ? root.source.audio.volume : 0
-                onMoved: v => { if (root.source && root.source.audio) root.source.audio.volume = v }
+                value: Audio.rawInputVolume
+                onMoved: v => Audio.setInputVolume(v)
             }
             MacSwitch {
-                checked: root.source && root.source.audio ? !root.source.audio.muted : false
-                onToggled: v => { if (root.source && root.source.audio) root.source.audio.muted = !v }
+                checked: Audio.sourceReady ? !Audio.inputMuted : false
+                onToggled: v => Audio.setInputMuted(!v)
             }
         }
         Repeater {
@@ -77,9 +74,9 @@ Column {
                 required property var modelData
                 title: modelData.description || modelData.nickname || modelData.name
                 clickable: true; chevron: false
-                selected: root.source === modelData
-                onClicked: Pipewire.preferredDefaultAudioSource = modelData
-                Glyph { visible: root.source === modelData; code: 0xF012C; size: 16; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
+                selected: Audio.source === modelData
+                onClicked: Audio.setDefaultSource(modelData)
+                Glyph { visible: Audio.source === modelData; code: 0xF012C; size: 16; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
             }
         }
     }
