@@ -23,7 +23,7 @@ WidgetCard {
     Timer {
         interval: 500
         repeat: true
-        running: root.visible && root.player !== null && root.player.isPlaying
+        running: root.visible && root.player !== null && root.player.isPlaying && !seekMa.pressed
         triggeredOnStart: true
         onTriggered: { root.player.positionChanged(); root.pos = root.player.position }
     }
@@ -129,6 +129,10 @@ WidgetCard {
                     id: btnMa
                     anchors.fill: parent
                     hoverEnabled: true
+                    preventStealing: true
+                    acceptedButtons: Qt.LeftButton
+                    enabled: root.player !== null
+                    cursorShape: Qt.PointingHandCursor
                     onClicked: {
                         const p = root.player;
                         if (!p) return;
@@ -206,15 +210,46 @@ WidgetCard {
             color: Theme.textDim
             font.family: Theme.font; font.pixelSize: 10; font.features: { "tnum": 1 }
         }
-        Rectangle {
+        Item {
+            id: seekWrap
+            readonly property bool canSeek: root.player !== null && root.player.canSeek && root.player.positionSupported && root.len > 0
+            readonly property real ratio: Math.max(0, Math.min(1, root.len > 0 ? root.pos / root.len : 0))
             anchors { left: tNow.right; right: tLen.left; leftMargin: 8; rightMargin: 8; verticalCenter: parent.verticalCenter }
-            height: 4; radius: 2
-            color: Theme.fg(0.15)
+            height: 14
             Rectangle {
-                width: parent.width * Math.min(1, root.len > 0 ? root.pos / root.len : 0)
-                height: parent.height; radius: 2
-                color: Theme.text
-                opacity: 0.8
+                anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
+                height: seekMa.containsMouse || seekMa.pressed ? 6 : 4
+                radius: height / 2
+                color: Theme.fg(0.15)
+                Behavior on height { NumberAnimation { duration: 100 } }
+                Rectangle {
+                    width: parent.width * seekWrap.ratio
+                    height: parent.height
+                    radius: height / 2
+                    color: Theme.text
+                    opacity: 0.85
+                }
+            }
+            MouseArea {
+                id: seekMa
+                anchors.fill: parent
+                enabled: seekWrap.canSeek
+                hoverEnabled: true
+                preventStealing: true
+                acceptedButtons: Qt.LeftButton
+                cursorShape: Qt.PointingHandCursor
+                function posAt(mx) {
+                    const t = Math.max(0, Math.min(1, mx / Math.max(1, width)));
+                    return t * root.len;
+                }
+                onPressed: m => { root.pos = posAt(m.x) }
+                onPositionChanged: m => { if (pressed) root.pos = posAt(m.x) }
+                onReleased: m => {
+                    const p = root.player;
+                    const target = posAt(m.x);
+                    root.pos = target;
+                    if (p && p.canSeek && p.positionSupported) p.position = target;
+                }
             }
         }
     }

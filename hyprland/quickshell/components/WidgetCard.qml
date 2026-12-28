@@ -31,12 +31,6 @@ Rectangle {
         opacity: root.interactive && (root.hovered || area.pressed) ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 150 } }
     }
-    Item {
-        id: inner
-        anchors.fill: parent
-        anchors.margins: root.pad
-    }
-    HoverHandler { id: hover; enabled: root.interactive; cursorShape: Qt.PointingHandCursor }
     MouseArea {
         id: area
         anchors.fill: parent
@@ -46,4 +40,10 @@ Rectangle {
         onClicked: m => { if (m.button === Qt.RightButton) root.contextRequested(m.x, m.y); else root.clicked() }
         onPressAndHold: m => root.contextRequested(m.x, m.y)
     }
+    Item {
+        id: inner
+        anchors.fill: parent
+        anchors.margins: root.pad
+    }
+    HoverHandler { id: hover; enabled: root.interactive; cursorShape: Qt.PointingHandCursor }
 }
